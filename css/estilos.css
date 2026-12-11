@@ -80,3 +80,6 @@ code { background: #eef1fb; padding: 0 .25rem; border-radius: 4px; }
   #reporte h4, #reporte h3 { break-after: avoid; }
   #reporte table { break-inside: avoid; }
 }
+
+/* Ocultar de verdad lo que tenga el atributo hidden (cambio de modo BN/HMM) */
+[hidden] { display: none !important; }
