@@ -3,28 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Redes bayesianas · Eliminación de variables</title>
+  <title>Modelos Probabilistas · Redes Bayesianas y HMM</title>
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
   <header class="no-print barra-superior">
-    <h1>Redes bayesianas</h1>
+    <h1 id="titulo-app">Redes bayesianas</h1>
     <div class="botones">
-      <label>Ejemplo:
+      <label>Modo:
+        <select id="modo-app">
+          <option value="bn" selected>Redes bayesianas</option>
+          <option value="hmm">HMM (Markov ocultos)</option>
+        </select>
+      </label>
+      <label id="wrap-ejemplos-bn">Ejemplo:
         <select id="ejemplos"></select>
+      </label>
+      <label id="wrap-ejemplos-hmm" hidden>Ejemplo HMM:
+        <select id="ejemplos-hmm">
+          <option value="">— elegir —</option>
+          <option value="ejemplos/hmm-clima.json">HMM Clima y actividades</option>
+          <option value="ejemplos/hmm-estudio.json">HMM Estudiante y tarea</option>
+        </select>
       </label>
       <button id="btn-abrir" type="button">Abrir…</button>
       <input id="archivo" type="file" accept=".json,application/json" hidden>
       <button id="btn-guardar" type="button">Guardar</button>
       <button id="btn-imprimir" type="button">Imprimir</button>
-      <button id="btn-exportar-img" type="button">Exportar imagen</button> <!-- M de Jesus -->
+      <button id="btn-exportar-img" type="button">Exportar imagen</button>
       <button id="btn-ayuda" type="button" aria-label="Ayuda" title="Ayuda">?</button>
     </div>
   </header>
 
   <div id="mensajes" class="no-print" role="status" hidden></div>
 
-  <main>
+  <!-- ========================================== -->
+  <!-- MODO 1: REDES BAYESIANAS                   -->
+  <!-- ========================================== -->
+  <main id="vista-bn">
     <section class="tarjeta no-print" aria-labelledby="t-grafo">
       <h2 id="t-grafo">Red <small id="nombre-red"></small></h2>
       <div id="cy" aria-label="Grafo de la red bayesiana"></div>
@@ -48,52 +64,107 @@
         <textarea id="editor" spellcheck="false" rows="16"></textarea>
         <button id="btn-aplicar" type="button">Aplicar</button>
       </details>
-      
-      <!-- ========================================== -->
-<!-- FORMULARIOS DE NODOS (Desarrollado por Jesús) -->
-<!-- ========================================== -->
-<div id="panel-edicion-nodos" class="card" style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
-    <h3>Editar / Crear Nodo</h3>
-    
-    <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
-        <div>
+
+      <!-- FORMULARIOS DE NODOS (Desarrollado por Jesús) -->
+      <div id="panel-edicion-nodos" class="card" style="margin-top: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
+        <h3>Editar / Crear Nodo</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px;">
+          <div>
             <label for="nodo-id" style="font-weight: bold; display: block; margin-bottom: 5px;">Nombre del Nodo (ID):</label>
             <input type="text" id="nodo-id" placeholder="Ej: Alarma" style="width: 200px; padding: 5px;">
-        </div>
-        <div>
+          </div>
+          <div>
             <label for="nodo-estados" style="font-weight: bold; display: block; margin-bottom: 5px;">Estados (separados por coma):</label>
             <input type="text" id="nodo-estados" placeholder="Ej: encendida, apagada" style="width: 250px; padding: 5px;">
+          </div>
         </div>
-    </div>
-
-    <div style="margin-bottom: 20px;">
-        <button id="btn-guardar-nodo" type="button" style="padding: 5px 15px; cursor: pointer;">Guardar Nodo</button>
-        <button id="btn-eliminar-nodo" type="button" style="padding: 5px 15px; color: #d9534f; cursor: pointer;">Eliminar Nodo</button>
-    </div>
-
-    <hr style="border: 0; border-top: 1px solid #eee; margin-bottom: 15px;">
-
-    <h4>Tabla de Probabilidades</h4>
-    <!-- Mañana inyectaremos la tabla matemática aquí con JS -->
-    <div id="contenedor-tabla-prob">
-        <p style="color: #888; font-style: italic;">Seleccione un nodo en el grafo o cree uno nuevo para editar sus probabilidades.</p>
-    </div>
-</div>
-
+        <div style="margin-bottom: 20px;">
+          <button id="btn-guardar-nodo" type="button" style="padding: 5px 15px; cursor: pointer;">Guardar Nodo</button>
+          <button id="btn-eliminar-nodo" type="button" style="padding: 5px 15px; color: #d9534f; cursor: pointer;">Eliminar Nodo</button>
+        </div>
+        <hr style="border: 0; border-top: 1px solid #eee; margin-bottom: 15px;">
+        <h4>Tabla de Probabilidades</h4>
+        <div id="contenedor-tabla-prob">
+          <p style="color: #888; font-style: italic;">Seleccione un nodo en el grafo o cree uno nuevo para editar sus probabilidades.</p>
+        </div>
+      </div>
     </section>
 
     <section id="reporte" class="tarjeta ancho" aria-label="Reporte imprimible"></section>
   </main>
 
+  <!-- ========================================== -->
+  <!-- MODO 2: MODELOS OCULTOS DE MARKOV (HMM)    -->
+  <!-- ========================================== -->
+  <main id="vista-hmm" hidden>
+    <section class="tarjeta no-print" aria-labelledby="t-hmm-grafo">
+      <h2 id="t-hmm-grafo">Modelo HMM <small id="hmm-nombre"></small></h2>
+      <div id="hmm-cy" style="height: 290px; border: 1px solid #dfe3ec; border-radius: 8px; background: #fafbfe;" aria-label="Grafo de transiciones HMM"></div>
+      <p class="nota">Toque un estado oculto para ver su probabilidad inicial (π) y emisiones (B).</p>
+      <div id="hmm-detalle" class="detalle"></div>
+    </section>
+
+    <section class="tarjeta no-print" aria-labelledby="t-hmm-consulta">
+      <h2 id="t-hmm-consulta">Resolver problema HMM</h2>
+      <p class="nota">Elija el tipo de problema que desea resolver; la aplicación seleccionará el algoritmo correspondiente.</p>
+
+      <div style="margin-bottom: 12px;">
+        <label for="hmm-problema" style="font-weight: bold; display: block; margin-bottom: 4px;">Tipo de problema:</label>
+        <select id="hmm-problema" style="width: 100%; padding: 6px;">
+          <option value="evaluar">Evaluar — Probabilidad P(O | λ) de la secuencia observada</option>
+          <option value="decodificar">Decodificar — Secuencia más probable de estados ocultos</option>
+          <option value="aprender">Aprender — Estimar parámetros (π, A, B) desde observaciones</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label for="hmm-observaciones" style="font-weight: bold; display: block; margin-bottom: 4px;">Secuencia de observaciones (separadas por coma):</label>
+        <input type="text" id="hmm-observaciones" placeholder="Ej: caminar, comprar, limpiar" style="width: 100%; padding: 6px; box-sizing: border-box;">
+      </div>
+
+      <div id="hmm-opciones-aprender" hidden style="padding: 10px; margin-bottom: 12px; background: #f4f6fb; border-radius: 6px; border: 1px solid #dce2f0;">
+        <label style="display: block; margin-bottom: 8px;">
+          <input type="checkbox" id="hmm-usar-aleatorio"> Iniciar desde modelo aleatorio (ignorar π, A, B actuales)
+        </label>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          <label>Estados ocultos (si es aleatorio):
+            <input type="text" id="hmm-estados-aprender" placeholder="Ej: Estado1, Estado2" style="width: 190px; padding: 4px;">
+          </label>
+          <label>Máx. iteraciones:
+            <input type="number" id="hmm-max-iter" value="200" min="1" max="2000" style="width: 80px; padding: 4px;">
+          </label>
+        </div>
+      </div>
+
+      <button id="btn-hmm-ejecutar" type="button" class="primario">Resolver problema</button>
+      <div id="hmm-resultado" class="resultado"></div>
+    </section>
+
+    <section class="tarjeta no-print ancho" aria-labelledby="t-hmm-editor">
+      <h2 id="t-hmm-editor">Parámetros del modelo HMM (π, A, B)</h2>
+      <p class="nota">Edite los estados, símbolos y matrices de probabilidad en JSON y pulse «Validar y aplicar modelo». Se valida con <code>HMM.validateHMM</code>.</p>
+      <div id="hmm-tablas-resumen" style="margin-bottom: 12px;"></div>
+      <details open>
+        <summary>Editor JSON del modelo HMM</summary>
+        <textarea id="hmm-editor" spellcheck="false" rows="15" style="width: 100%; font-family: monospace; margin-top: 8px;"></textarea>
+        <div style="margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button id="btn-hmm-aplicar" type="button">Validar y aplicar modelo</button>
+          <button id="btn-hmm-aleatorio" type="button">Generar modelo aleatorio</button>
+        </div>
+      </details>
+    </section>
+
+    <section id="hmm-reporte" class="tarjeta ancho" aria-label="Reporte imprimible HMM"></section>
+  </main>
+
   <dialog id="ayuda" class="no-print">
     <h2>Cómo se usa</h2>
     <ol>
-      <li>Elija un <strong>ejemplo</strong> o abra un archivo <code>.json</code> con <strong>Abrir…</strong>.</li>
-      <li>Arrastre los nodos del grafo; toque uno para ver su tabla de probabilidad condicional.</li>
-      <li>En <strong>Consulta</strong>, marque una o más variables de consulta y/o elija el estado de las variables de evidencia.</li>
-      <li>Pulse <strong>Ejecutar eliminación de variables</strong>. Verá las distribuciones, P(evidencia), el orden de eliminación y cada paso.</li>
-      <li><strong>Guardar</strong> descarga la red (con la posición de los nodos). <strong>Imprimir</strong> imprime el reporte de la red y del último resultado.</li>
-      <li>Para crear o modificar una red use el editor JSON; se valida (DAG, filas de CPT que suman 1, 3 a 10 nodos).</li>
+      <li>En el selector <strong>Modo</strong> (arriba) elija entre <strong>Redes bayesianas</strong> y <strong>HMM (Markov ocultos)</strong>.</li>
+      <li>Elija un <strong>ejemplo</strong> o abra un archivo <code>.json</code> con <strong>Abrir…</strong> (detecta automáticamente si es Red Bayesiana o HMM).</li>
+      <li><strong>En Redes bayesianas:</strong> marque variables de consulta/evidencia y pulse <em>Ejecutar eliminación de variables</em>.</li>
+      <li><strong>En HMM:</strong> elija el <em>Tipo de problema</em> (<strong>Evaluar</strong>, <strong>Decodificar</strong> o <strong>Aprender</strong>), escriba las observaciones separadas por coma y pulse <em>Resolver problema</em>.</li>
+      <li><strong>Guardar</strong> descarga el archivo JSON; <strong>Imprimir</strong> genera el reporte completo con tablas y resultados.</li>
     </ol>
     <form method="dialog"><button>Cerrar</button></form>
   </dialog>
@@ -105,10 +176,20 @@
       document.write('<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.34.1/dist/cytoscape.min.js"><\/script>');
     }
   </script>
+
+  <!-- Scripts Parte 1: Redes Bayesianas -->
   <script src="src/factor.js"></script>
   <script src="src/validate.js"></script>
   <script src="src/infer.js"></script>
   <script src="src/ejemplos.generated.js"></script>
+
+  <!-- Scripts Parte 2: Modelos Ocultos de Markov (orden obligatorio) -->
+  <script src="src/hmm/forward-backward.js"></script>
+  <script src="src/hmm/hmm-io.js"></script>
+  <script src="src/hmm/viterbi.js"></script>
+  <script src="src/hmm/baum-welch.js"></script>
+
+  <!-- Controlador principal de interfaz -->
   <script src="src/app.js"></script>
 </body>
 </html>
