@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "type": "hmm",
+  "name": "HMM · Estudiante haciendo tarea",
+  "states": ["Concentrado", "Cansado", "Distraído"],
+  "symbols": ["acierto", "error", "celular"],
+  "pi": [0.5, 0.2, 0.3],
+  "A": [
+    [0.6, 0.3, 0.1],
+    [0.2, 0.5, 0.3],
+    [0.3, 0.2, 0.5]
+  ],
+  "B": [
+    [0.8, 0.15, 0.05],
+    [0.4, 0.5, 0.1],
+    [0.2, 0.3, 0.5]
+  ],
+  "observations": ["acierto", "error", "celular"]
+}
